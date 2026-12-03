@@ -1,7 +1,7 @@
 # Security notes
 
 What this repository runs, what it does not, and how to check it yourself.
-Last reviewed: **2026-12-03**, against `1.4.0`.
+Last reviewed: **2026-12-03**, against `1.4.1`.
 
 ## Trust model
 

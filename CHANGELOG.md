@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.1 — 2026-12-03
 
 - **Subtitle Studio:** the page gains a font picker — bundled Merriweather plus common system fonts, with no downloads — and a short **Use it in mpv** guide covering the `mpv.conf` locations and the restart. Both READMEs gain a brief **Subtitle Studio** subsection under **Subtitles**.
 

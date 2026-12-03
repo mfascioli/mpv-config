@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 — 2026-12-03
 
 - **Keybindings:** `Shift+T` toggles always-on-top and reports the state in the OSD; `v` toggles subtitle visibility; `Shift+A` / `Shift+S` nudge the subtitle delay by 10 ms; `Alt+0` resets delay and position. `v`, `A` and `S` were free defaults and are now bound on purpose; `t` stays free. The keyboard map is regenerated.
 - **Playback:** a video that reaches EOF now advances to the next video in the same folder. `script-opts/autoload.conf` queues videos only — natural name order, same type, no folder recursion — and `keep-open=no` plus `directory-filter-types=video` let the queue move on. WebM plays once instead of looping so it can advance; GIFs still loop.

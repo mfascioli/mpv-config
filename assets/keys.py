@@ -195,7 +195,7 @@ def main():
     # Header.
     d.text((40, 30), "MPV KEYBINDINGS", font=F_TITLE, fill=AMBER)
     d.text((44, 92), f"personal mpv config  {DOT}  keybindings", font=F_SUB, fill=GREY)
-    d.text((1560, 50), "v1.3.1", font=F_TINY, fill=GREY, anchor="ra")
+    d.text((1560, 50), "v1.4.0", font=F_TINY, fill=GREY, anchor="ra")
 
     def rule(d):
         d.line([(40, 122), (1560, 122)], fill=(252, 190, 17, 70), width=1)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the HUD-style banners used by the README.
 
-Same visual language as assets/keys.ps1: charcoal gradient, faint grid, amber
+Same visual language as assets/keys.py: charcoal gradient, faint grid, amber
 #FCBE11 glow, corner brackets and condensed sans type. Everything is drawn
 deterministically with Pillow and the bundled Fira Sans Condensed (SIL OFL),
 so the text is exact and the output is reproducible.

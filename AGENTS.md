@@ -11,6 +11,9 @@ Personal mpv setup in `mpv.conf`, `input.conf` and `scripts/`, forked from
 (`gpu-next`), verified on 0.41 and 0.42. uosc is installed from its official
 release by the per-system installers and is not vendored.
 
+`tools/` holds static browser pages published through GitHub Pages; they are
+not loaded by mpv and must stay offline.
+
 Machine-specific notes — working copy, packaging, syncing — live in
 `AGENTS.local.md`, which is gitignored and never shipped.
 
@@ -89,6 +92,24 @@ the window differ (`scaler-resizes-only`).
 - The README table (`### How video is displayed`, `### Cómo se muestra el
   vídeo`) mirrors these rows. Update both when `mpv.conf` changes.
 
+## Playback and folder autoload
+
+`scripts/autoload.lua` queues the rest of the folder, and `keep-open=no` lets
+the last frame give way to the next playlist entry at EOF. The intent is
+watching a series of episodes without touching the keyboard, so the queue must
+contain **videos only**: `script-opts/autoload.conf` sets `videos=yes`,
+`audio=no`, `images=no`, `same_type=yes`, `directory_mode=ignore`,
+`ignore_hidden=yes`. `directory-filter-types=video` and uosc's
+`load_types=video` reinforce the same filter.
+
+- Natural name order, not byte order: `episode 2` sorts before `episode 10`.
+- GIFs keep looping (`[extension.gif]`); WebM plays **once** so a WebM in a
+  folder can advance like any other video.
+- Do not queue images, audio or GIFs. A still or a song appearing between two
+  episodes is the bug this configuration fixes.
+- `uosc.conf` is gitignored (installed locally), so state the intent in
+  `mpv.conf`/`script-opts/autoload.conf` rather than relying on uosc alone.
+
 ## Audio profiles
 
 Four profiles on `1`–`4`, handled by `scripts/audio-norm.lua`. Playback starts
@@ -150,10 +171,21 @@ is enabled (`volume=right` in the local `uosc.conf`).
 - `scripts/subtitle-size.lua` writes every `sub-font-size` change to
   `subtitle-size.txt` (gitignored) and restores it on startup. Delete the file
   to reset to 40.
+- `v` toggles `sub-visibility` without touching the video; `V` stays free.
+- `a`/`s` move the delay by 100 ms; `A`/`S` (Shift) by 10 ms for lip-sync
+  corrections; `Alt+0` resets delay to 0 and position to 100.
+- The Subtitle Studio (`tools/subtitle-studio.html`) previews the same style in
+  the browser and exports a matching `mpv.conf` block. It is static and
+  offline; keep it in sync with the shipped tokens above.
 
 ## Keybindings and closing
 
-- `q`/`w`: subtitles up/down. `a`/`s`: subtitle delay. `b`: deband.
+- `q`/`w`: subtitles up/down. `a`/`s`: subtitle delay ±100 ms; `A`/`S`:
+  ±10 ms; `Alt+0` resets delay and position; `v` toggles subtitle visibility.
+  `b`: deband.
+- `T` (Shift+t): toggle `ontop` with the state in the OSD. `t` stays free.
+  mpv cannot keep a window above others on Wayland (compositor policy), so the
+  README marks it with a footnote; it works on X11/XWayland.
 - `Space`: mpv's own pause/resume, left on the default. It is listed in the
   README table and highlighted in the keyboard map like any other binding.
 - `Ctrl`+wheel: `video-zoom` in/out with an OSD value; `Alt+Backspace` resets
@@ -169,9 +201,10 @@ is enabled (`volume=right` in the local `uosc.conf`).
 - `←`/`→` seek ±5 s, `↑`/`↓` ±60 s, `[`/`]` speed, `Backspace` 1×; these flash
   uosc's indicators.
 - Only `1`–`4` are horizontal number keys. Keep `r`, `t`, `e`, `x`, `z`,
-  `Shift+z`, `v`, `Shift+q`, `5`–`8`, `9`, `0`, `/`, `*`, wheel up/down/left/
-  right, `S`, `Ctrl+s`, `Alt+s`, `Ctrl+w`, `u`, `V`, `A`, `F`, `G`, `E`,
-  `PrintScreen` and the volume media keys unbound.
+  `Shift+z`, `Shift+q`, `5`–`8`, `9`, `0`, `/`, `*`, wheel up/down/left/
+  right, `Ctrl+s`, `Alt+s`, `Ctrl+w`, `u`, `V`, `F`, `G`, `E`,
+  `PrintScreen` and the volume media keys unbound. `v`, `A` and `S` are now
+  bound on purpose.
 
 ## Docs style
 
@@ -191,15 +224,20 @@ is enabled (`volume=right` in the local `uosc.conf`).
   sections. Keep the existing anchors working.
 - CHANGELOG: one entry per release, grouped by feature, in English.
 - Screenshots live in `assets/`; the interface shot is `assets/interface.jpg`.
+- **Subtitles** links the hosted Subtitle Studio at
+  `https://mfascioli.github.io/mpv-config/tools/subtitle-studio.html` in both
+  READMEs; the page itself is English and offline.
 
 ## Images
 
 - The keyboard map is `assets/keys.png`, embedded under **Keybindings** in the
   README.
-- It is generated deterministically by `assets/keys.ps1` (PowerShell +
-  System.Drawing), not by an image model: exact labels, no gibberish. Run
-  `powershell -ExecutionPolicy Bypass -File assets/keys.ps1` after changing
-  keybindings.
+- It is generated deterministically by `assets/keys.py` (Python + Pillow), not
+  by an image model: exact labels, no gibberish. Run `python3 assets/keys.py`
+  after changing keybindings. The old `assets/keys.ps1` needed Windows; the
+  Python port keeps the same 1600×900 layout and palette and reuses
+  `assets/banner.py` for the gradient, grid and glow. Pillow is the only
+  dependency.
 - Style: SQUAD-like tactical HUD, charcoal background, faint grid, amber
   `#FCBE11` glow on active keys, condensed sans labels, 1600×900.
 - The right side carries a mouse panel: wheel highlighted for
@@ -246,6 +284,14 @@ is enabled (`volume=right` in the local `uosc.conf`).
   **WIZ-AMBILIGHT** / local UDP and WiZ. It is generated like the other strips,
   so keep both projects' banners symmetrical; do not fall back to a cropped
   panel screenshot.
+- `assets/studio-frame.jpg` is the backdrop for
+  `tools/subtitle-studio.html`: the same interface shot cropped to
+  `1920×760` with the baked subtitles removed, so the studio can draw its own
+  preview. It is not a README image.
+- The studio page loads Merriweather and Fira Sans Condensed through relative
+  paths (`../fonts/`, `../assets/banner-fonts/`), so it works from `tools/` in
+  the repo and from GitHub Pages without copying fonts. Keep those paths
+  relative and keep the page dependency-free (no CDN, no tracking).
 
 ## Privacy notice
 
@@ -316,8 +362,17 @@ guarantees, fixes and limits. Keep it in step with the code.
   clears it.
 - Zoom: `Ctrl`+wheel changes `video-zoom` and shows the value; `z`/`Shift+z`
   do nothing; `Alt+Backspace` resets.
-- Defaults freed: `u`, `V`, `A`, `F`, `G`, `E`, `v` and horizontal wheel do
+- Subtitle keys: `v` flips `sub-visibility`; `A`/`S` move `sub-delay` by
+  0.01 s; `Alt+0` returns delay 0 and position 100; `T` toggles `ontop` and
+  shows the state (no-op on Wayland, expected).
+- Defaults freed: `u`, `V`, `F`, `G`, `E`, `t` and horizontal wheel do
   nothing.
+- Folder playback: a folder with videos plus audio, an image and a GIF queues
+  only the videos in natural order (`02` before `10`), advances at each EOF
+  and ends on the last one; WebM advances, GIF loops.
+- Subtitle Studio: opens offline, controls update the preview, export matches
+  the shipped tokens, settings survive a reload, copy works (or falls back to
+  a selection), and the console has no errors.
 - Screenshots: `F10` has no subtitles; `Shift+F10` includes them; `PrintScreen`
   does nothing in mpv.
 - Autocrop: with a letterboxed file, the crop happens about 10 s in and `C`
@@ -340,19 +395,22 @@ guarantees, fixes and limits. Keep it in step with the code.
 | `scripts/oled-screensaver.lua` | black overlay after idle, paused and fullscreen |
 | `scripts/autocrop.lua` | upstream mpv, 10 s auto crop and `C` |
 | `scripts/autodeint.lua` | upstream mpv, `Ctrl+d` detection |
-| `scripts/autoload.lua` | upstream mpv, queue the folder |
+| `scripts/autoload.lua` | upstream mpv, queue videos only in natural order |
+| `script-opts/autoload.conf` | videos only, same type, no folder recursion |
 | `scripts/thumbfast.lua` | po5/thumbfast (MPL-2.0), timeline previews |
 | `install-uosc.ps1` `install-uosc-ubuntu.sh` `install-uosc-cachyos.sh` `install-uosc-macos.sh` | uosc release installers |
 | `uninstall-uosc.ps1` `uninstall-uosc.sh` | remove uosc, keep everything else |
-| `assets/keys.ps1` | generator for the keyboard map |
+| `assets/keys.py` | generator for the keyboard map (Python + Pillow) |
 | `assets/keys.png` | keyboard map used by the README |
-| `assets/banner.py` | generator for the README banners |
+| `assets/studio-frame.jpg` | backdrop for the Subtitle Studio page |
+| `assets/banner.py` | generator for the README banners and shared helpers |
 | `assets/banner.png` | hero banner (carries the version chip) |
 | `assets/specimen.png` | subtitle specimen and the only image in **Design** (carries the version chip) |
 | `assets/related.png` | section strip for **Also check out** |
 | `assets/inside.png` | strip for **What's inside** |
 | `assets/audio.png` `subtitles.png` `installation.png` `updating.png` `uninstalling.png` `credits.png` `privacy.png` | section strips |
-| `assets/banner-fonts/` | Fira Sans Condensed and its OFL licence, for `assets/banner.py` only; mpv never loads it |
+| `assets/banner-fonts/` | Fira Sans Condensed and its OFL licence, for `assets/banner.py` and the studio page only; mpv never loads it |
+| `tools/subtitle-studio.html` | static, offline subtitle style editor published with GitHub Pages |
 | `README.md` | user-facing documentation (English) |
 | `README.es.md` | the same documentation in Spanish |
 | `SECURITY.md` | audit summary, provenance, installer guarantees, limits |

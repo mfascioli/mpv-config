@@ -1,7 +1,8 @@
 # Security notes
 
 What this repository runs, what it does not, and how to check it yourself.
-Last reviewed: **2026-11-18**, against `1.3.0`.
+Last reviewed: **2026-12-03**, against the current tree (`1.3.1` plus the
+unreleased changes).
 
 ## Trust model
 
@@ -17,9 +18,11 @@ PNG/JPEG images and TTF fonts.
 
 | File | Origin |
 | --- | --- |
-| `mpv.conf`, `input.conf`, `scripts/audio-norm.lua`, `subtitle-size.lua`, `esc-quit.lua`, `oled-screensaver.lua` | this repository |
+| `mpv.conf`, `input.conf`, `script-opts/autoload.conf`, `scripts/audio-norm.lua`, `subtitle-size.lua`, `esc-quit.lua`, `oled-screensaver.lua` | this repository |
 | `install-uosc*.{ps1,sh}`, `uninstall-uosc.ps1` | this repository |
-| `assets/banner.py`, `assets/keys.ps1` | this repository (documentation images) |
+| `assets/banner.py`, `assets/keys.py` | this repository (documentation images) |
+| `assets/studio-frame.jpg` | this repository (cropped `assets/interface.jpg`, no baked subtitles) |
+| `tools/subtitle-studio.html` | this repository (static browser page) |
 | `scripts/thumbfast.lua` | [po5/thumbfast](https://github.com/po5/thumbfast), MPL-2.0 |
 | `scripts/autocrop.lua`, `autodeint.lua`, `autoload.lua` | upstream mpv `TOOLS/lua`, with local patches |
 | `fonts/Merriweather-Bold.ttf` | Merriweather, SIL OFL (`Merriweather-OFL.txt`) |
@@ -43,6 +46,11 @@ not add network access or process execution.
 - **uosc's subtitle search is the only third-party request**, and it is
   documented in the README's privacy section: OpenSubtitles receives the file
   name, hash, requested languages, page and your IP.
+- **`tools/subtitle-studio.html` is static and offline.** mpv never loads it;
+  it is a standalone page that reads its own fonts and backdrop with relative
+  paths, makes no network requests, runs no subprocess and stores settings only
+  in the browser's `localStorage`. It is published by GitHub Pages as plain
+  files, with no build step and no analytics.
 - **The installers download only over HTTPS** from
   `github.com/tomasklaen/uosc` and `api.github.com`, cap the download at 50 MB,
   check SHA-256 before replacing anything, and refuse a config directory that

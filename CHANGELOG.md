@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Keybindings:** `Shift+T` toggles always-on-top and reports the state in the OSD; `v` toggles subtitle visibility; `Shift+A` / `Shift+S` nudge the subtitle delay by 10 ms; `Alt+0` resets delay and position. `v`, `A` and `S` were free defaults and are now bound on purpose; `t` stays free. The keyboard map is regenerated.
+- **Playback:** a video that reaches EOF now advances to the next video in the same folder. `script-opts/autoload.conf` queues videos only — natural name order, same type, no folder recursion — and `keep-open=no` plus `directory-filter-types=video` let the queue move on. WebM plays once instead of looping so it can advance; GIFs still loop.
+- **Subtitle Studio:** new `tools/subtitle-studio.html`, a static and offline page that previews the amber Merriweather style and exports a matching `mpv.conf` block. Controls, background presets and `localStorage` persistence; published through GitHub Pages and linked from both READMEs under **Subtitles**.
+- **Docs/assets:** both READMEs document folder playback, the new subtitle keys, always-on-top and its Wayland limitation. The keyboard map moves from PowerShell to `assets/keys.py` (Python + Pillow), keeps the same 1600×900 layout, and is regenerated with `T`, `V`, `A`/`S` and `Alt+0`; the studio gets a subtitle-free backdrop in `assets/studio-frame.jpg`.
 - **Docs:** the closing pointer to `wiz-ambilight` uses a generated
   `related.png` strip, drawn by `assets/banner.py` like the rest of the page,
   instead of the cropped panel screenshot. It is the reciprocal of the strip

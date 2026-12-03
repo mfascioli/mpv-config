@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Subtitle Studio — mpv config</title>
+<style>
+  @font-face {
+    font-family: "Merriweather";
+    src: url("../fonts/Merriweather-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Fira Sans Condensed";
+    src: url("../assets/banner-fonts/FiraSansCondensed-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Fira Sans Condensed";
+    src: url("../assets/banner-fonts/FiraSansCondensed-SemiBold.ttf") format("truetype");
+    font-weight: 600;
+    font-display: swap;
+  }
+
+  :root {
+    --amber: #fcbe11;
+    --amber-soft: #ffd86b;
+    --amber-dim: #c99a26;
+    --ink: #0b0b0c;
+    --panel: #141416;
+    --panel-2: #1a1a1d;
+    --line: #2d2d33;
+    --text: #f2e8ce;
+    --muted: #8a8a93;
+    --good: #9ad37a;
+    --radius: 10px;
+    --ui: "Fira Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+    --serif: "Merriweather", Georgia, "Times New Roman", serif;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { min-height: 100%; }
+
+  body {
+    margin: 0;
+    color: var(--text);
+    font-family: var(--ui);
+    font-size: 16px;
+    line-height: 1.45;
+    background:
+      radial-gradient(1100px 620px at 78% -8%, rgba(252, 190, 17, .14), transparent 62%),
+      radial-gradient(900px 520px at 0% 100%, rgba(252, 190, 17, .05), transparent 60%),
+      linear-gradient(180deg, #0b0b0c 0%, #111013 58%, #161310 100%);
+    background-attachment: fixed;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 216, 107, .035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 216, 107, .035) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(circle at 50% 32%, #000 0%, transparent 78%);
+  }
+
+  .wrap {
+    width: min(1480px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 26px 0 48px;
+    position: relative;
+  }
+
+  /* ---------- header ---------- */
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(252, 190, 17, .35);
+  }
+
+  .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+
+  .mark {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    border: 1px solid var(--amber);
+    display: grid;
+    place-items: center;
+    color: var(--amber);
+    font-size: 18px;
+    line-height: 1;
+    box-shadow: 0 0 22px rgba(252, 190, 17, .22) inset;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(26px, 4vw, 46px);
+    font-weight: 600;
+    letter-spacing: .035em;
+    line-height: .95;
+    color: var(--amber);
+    text-transform: uppercase;
+  }
+
+  .kicker {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: .04em;
+  }
+
+  .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: rgba(20, 20, 22, .72);
+    color: var(--text);
+    font: 600 14px/1 var(--ui);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 0 14px;
+    min-height: 44px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: border-color .15s ease, color .15s ease, background .15s ease;
+  }
+
+  .btn:hover { border-color: var(--amber-dim); color: var(--amber-soft); }
+
+  .btn.primary { border-color: var(--amber); color: var(--ink); background: var(--amber); }
+  .btn.primary:hover { background: var(--amber-soft); color: var(--ink); }
+
+  /* ---------- layout ---------- */
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(320px, .85fr);
+    gap: 26px;
+    align-items: start;
+    padding-top: 26px;
+  }
+
+  .stage { min-width: 0; }
+
+  .screen {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow:
+      inset 0 0 0 1px rgba(252, 190, 17, .18),
+      inset 0 0 90px rgba(0, 0, 0, .55);
+  }
+
+  .still {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .screen[data-bg="day"] .still { filter: brightness(1.75) saturate(.75) contrast(.92); }
+  .screen[data-bg="busy"] .still { filter: brightness(1.15) contrast(1.45) saturate(1.15); }
+  .screen[data-bg="busy"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 2px, transparent 2px 9px),
+      repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 1px, transparent 1px 7px);
+    mix-blend-mode: overlay;
+  }
+
+  .subtitle {
+    position: absolute;
+    left: 50%;
+    bottom: calc(2% + var(--pos, 0%));
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 88%;
+    margin: 0;
+    padding: 0;
+    color: #fcbe11;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 40px;
+    line-height: 1.22;
+    text-align: center;
+    letter-spacing: 0;
+    -webkit-text-stroke: 1.5px #1f1f1f;
+    paint-order: stroke fill;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, .2);
+    overflow-wrap: break-word;
+    z-index: 2;
+    white-space: pre-line;
+  }
+
+  .screen::before,
+  .screen::after { z-index: 3; }
+
+  .stage-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0 0;
+    flex-wrap: wrap;
+  }
+
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .preset {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    font: 600 12px/1 var(--ui);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    min-height: 38px;
+    padding: 0 12px;
+    cursor: pointer;
+  }
+
+  .preset[aria-pressed="true"] {
+    border-color: var(--amber);
+    color: var(--amber);
+    background: rgba(252, 190, 17, .07);
+  }
+
+  .hint { margin: 0; color: var(--muted); font-size: 14px; }
+
+  /* ---------- controls ---------- */
+  .rack {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+  }
+
+  fieldset {
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(26, 26, 29, .78), rgba(20, 20, 22, .78));
+    border-radius: var(--radius);
+  }
+
+  legend {
+    padding: 0 8px;
+    color: var(--amber);
+    font: 600 12px/1 var(--ui);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+
+  .control { display: grid; gap: 8px; margin-top: 14px; }
+  .control:first-of-type { margin-top: 4px; }
+
+  .row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  label { color: var(--text); font-size: 14px; font-weight: 600; letter-spacing: .02em; }
+
+  output, .value {
+    color: var(--amber-soft);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--line);
+    background: #0d0d0f;
+    color: var(--text);
+    font: 400 15px/1.3 var(--serif);
+    padding: 10px 12px;
+  }
+
+  input[type="text"]:focus-visible,
+  input[type="range"]:focus-visible,
+  input[type="color"]:focus-visible,
+  .btn:focus-visible,
+  .preset:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    background: linear-gradient(90deg, var(--amber-dim), var(--line));
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -7px;
+    background: var(--amber);
+    border: 1px solid #1f1f1f;
+    border-radius: 50%;
+    box-shadow: 0 0 12px rgba(252, 190, 17, .35);
+  }
+
+  input[type="range"]::-moz-range-track { height: 4px; background: var(--line); }
+  input[type="range"]::-moz-range-progress { height: 4px; background: var(--amber-dim); }
+  input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    background: var(--amber);
+    border: 1px solid #1f1f1f;
+    border-radius: 50%;
+  }
+
+  .color-row {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 10px;
+    align-items: center;
+  }
+
+  input[type="color"] {
+    width: 44px;
+    height: 44px;
+    padding: 2px;
+    border: 1px solid var(--line);
+    background: #0d0d0f;
+    cursor: pointer;
+  }
+
+  .note { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+  .note code { color: var(--amber-soft); font-family: var(--mono); font-size: 12px; }
+
+  /* ---------- export ---------- */
+  .export {
+    margin-top: 26px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(280px, .85fr);
+    gap: 26px;
+    align-items: start;
+    padding-top: 22px;
+    border-top: 1px solid rgba(252, 190, 17, .35);
+  }
+
+  .export h2 {
+    margin: 0 0 10px;
+    color: var(--amber);
+    font: 600 16px/1.1 var(--ui);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  pre {
+    margin: 0;
+    padding: 16px;
+    overflow: auto;
+    border: 1px solid var(--line);
+    background: #0d0d0f;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.65;
+    tab-size: 2;
+  }
+
+  .export-side { display: grid; gap: 12px; }
+  .export-side p { margin: 0; color: var(--muted); font-size: 14px; }
+  .status { min-height: 1.4em; color: var(--good); font-size: 14px; }
+
+  footer {
+    margin-top: 34px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(252, 190, 17, .18);
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  footer a { color: var(--amber-soft); }
+
+  @media (max-width: 980px) {
+    main, .export { grid-template-columns: 1fr; }
+    .screen { max-height: 62vh; }
+    .subtitle { font-size: 34px; }
+  }
+
+  @media (max-width: 560px) {
+    .wrap { width: calc(100% - 24px); padding-top: 18px; }
+    header { align-items: flex-start; flex-direction: column; }
+    .top-actions { justify-content: flex-start; }
+    .stage-bar { align-items: flex-start; flex-direction: column; }
+    .screen { aspect-ratio: 4 / 3; }
+    .subtitle { max-width: 94%; }
+    .export { gap: 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="mark" aria-hidden="true">◐</span>
+      <div>
+        <h1>Subtitle Studio</h1>
+        <p class="kicker">mpv config · amber Merriweather · tune it before you commit</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="reset" type="button">Reset</button>
+      <a class="btn" href="https://github.com/mfascioli/mpv-config">Repository</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage" aria-label="Subtitle preview">
+      <div class="screen" id="screen" data-bg="night">
+        <img class="still" src="../assets/studio-frame.jpg" alt="" width="1920" height="760">
+        <p class="subtitle" id="preview">The city was never quiet after midnight.</p>
+      </div>
+      <div class="stage-bar">
+        <div class="presets" role="group" aria-label="Background">
+          <button class="preset" type="button" data-bg="night" aria-pressed="true">Night</button>
+          <button class="preset" type="button" data-bg="day" aria-pressed="false">Day</button>
+          <button class="preset" type="button" data-bg="busy" aria-pressed="false">Busy</button>
+        </div>
+        <p class="hint">100 sits above the edge; 105 moves the line into the bottom bar.</p>
+      </div>
+    </section>
+
+    <aside class="rack" aria-label="Subtitle controls">
+      <fieldset>
+        <legend>Type</legend>
+        <div class="control">
+          <div class="row">
+            <label for="text">Sample line</label>
+          </div>
+          <input id="text" type="text" value="The city was never quiet after midnight." autocomplete="off" spellcheck="false">
+        </div>
+        <div class="control">
+          <div class="row">
+            <label for="size">Size</label>
+            <output for="size" id="size-value">40</output>
+          </div>
+          <input id="size" type="range" min="8" max="80" step="1" value="40">
+        </div>
+        <div class="control">
+          <div class="row">
+            <label for="spacing">Letter spacing</label>
+            <output for="spacing" id="spacing-value">0.5 px</output>
+          </div>
+          <input id="spacing" type="range" min="0" max="3" step="0.1" value="0.5">
+        </div>
+        <div class="control">
+          <div class="row">
+            <label for="fill">Fill</label>
+            <span class="value" id="fill-value">#FCBE11</span>
+          </div>
+          <div class="color-row">
+            <input id="fill" type="color" value="#fcbe11" aria-label="Subtitle fill colour">
+            <p class="note">The amber is the point. Change it and the page stops looking like this repository.</p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Outline and shadow</legend>
+        <div class="control">
+          <div class="row">
+            <label for="border">Outline</label>
+            <output for="border" id="border-value">1.5 px</output>
+          </div>
+          <div class="color-row">
+            <input id="border" type="color" value="#1f1f1f" aria-label="Outline colour">
+            <input id="border-size" type="range" min="0" max="4" step="0.5" value="1.5" aria-label="Outline width">
+          </div>
+        </div>
+        <div class="control">
+          <div class="row">
+            <label for="shadow">Shadow</label>
+            <output for="shadow-alpha" id="shadow-alpha-value">20 %</output>
+          </div>
+          <div class="color-row">
+            <input id="shadow" type="color" value="#000000" aria-label="Shadow colour">
+            <input id="shadow-alpha" type="range" min="0" max="60" step="1" value="20" aria-label="Shadow opacity">
+          </div>
+        </div>
+        <div class="control">
+          <div class="row">
+            <label for="shadow-offset">Shadow offset</label>
+            <output for="shadow-offset" id="shadow-offset-value">1 px</output>
+          </div>
+          <input id="shadow-offset" type="range" min="0" max="6" step="1" value="1">
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Placement</legend>
+        <div class="control">
+          <div class="row">
+            <label for="pos">Vertical position</label>
+            <output for="pos" id="pos-value">100</output>
+          </div>
+          <input id="pos" type="range" min="80" max="115" step="1" value="100">
+          <p class="note">mpv accepts 0–150. 100 is the normal spot; ~105 reaches the black bar of a letterboxed film.</p>
+        </div>
+      </fieldset>
+    </aside>
+  </main>
+
+  <section class="export" aria-labelledby="export-title">
+    <div>
+      <h2 id="export-title">Export</h2>
+      <pre><code id="code"></code></pre>
+    </div>
+    <div class="export-side">
+      <p>Paste this under the subtitle block in <code>mpv.conf</code>. mpv colours are ARGB, so the fill and outline get an <code>FF</code> alpha prefix.</p>
+      <button class="btn primary" id="copy" type="button">Copy block</button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <p class="note">The page is static and sends nothing. Settings stay in this browser's <code>localStorage</code>.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Built from the subtitle style in <a href="https://github.com/mfascioli/mpv-config">mfascioli/mpv-config</a>.</span>
+    <span>Merriweather · Fira Sans Condensed · no tracking</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const DEFAULTS = {
+    text: "The city was never quiet after midnight.",
+    size: 40,
+    spacing: 0.5,
+    fill: "#fcbe11",
+    border: "#1f1f1f",
+    borderSize: 1.5,
+    shadow: "#000000",
+    shadowAlpha: 20,
+    shadowOffset: 1,
+    pos: 100,
+    bg: "night"
+  };
+
+  const KEY = "mpv-subtitle-studio-v1";
+  const screen = document.getElementById("screen");
+  const preview = document.getElementById("preview");
+  const code = document.getElementById("code");
+  const status = document.getElementById("status");
+  const reset = document.getElementById("reset");
+  const copy = document.getElementById("copy");
+
+  const inputs = {
+    text: document.getElementById("text"),
+    size: document.getElementById("size"),
+    spacing: document.getElementById("spacing"),
+    fill: document.getElementById("fill"),
+    border: document.getElementById("border"),
+    borderSize: document.getElementById("border-size"),
+    shadow: document.getElementById("shadow"),
+    shadowAlpha: document.getElementById("shadow-alpha"),
+    shadowOffset: document.getElementById("shadow-offset"),
+    pos: document.getElementById("pos")
+  };
+
+  const outputs = {
+    size: document.getElementById("size-value"),
+    spacing: document.getElementById("spacing-value"),
+    fill: document.getElementById("fill-value"),
+    border: document.getElementById("border-value"),
+    shadowAlpha: document.getElementById("shadow-alpha-value"),
+    shadowOffset: document.getElementById("shadow-offset-value"),
+    pos: document.getElementById("pos-value")
+  };
+
+  let state = { ...DEFAULTS };
+
+  function load() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (stored && typeof stored === "object") state = { ...DEFAULTS, ...stored };
+    } catch (_) {
+      state = { ...DEFAULTS };
+    }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (_) {
+      /* private mode or storage disabled: the page still works */
+    }
+  }
+
+  function argb(hex, alpha = "FF") {
+    return "#" + alpha + hex.replace("#", "").toUpperCase();
+  }
+
+  function render() {
+    const scale = Math.max(0.5, screen.clientHeight / 720);
+    preview.textContent = state.text || " ";
+    preview.style.fontSize = (state.size * scale) + "px";
+    preview.style.letterSpacing = (state.spacing * scale) + "px";
+    preview.style.color = state.fill;
+    preview.style.webkitTextStroke = (state.borderSize * scale) + "px " + state.border;
+    const alpha = Math.round((state.shadowAlpha / 100) * 255)
+      .toString(16)
+      .padStart(2, "0");
+    preview.style.textShadow =
+      (state.shadowOffset * scale) + "px " + (state.shadowOffset * scale) + "px 0 " +
+      argb(state.shadow, alpha.toUpperCase());
+    preview.style.bottom = "calc(2% + " + (100 - state.pos) + "%)";
+    screen.dataset.bg = state.bg;
+
+    outputs.size.textContent = state.size;
+    outputs.spacing.textContent = state.spacing.toFixed(1) + " px";
+    outputs.fill.textContent = state.fill.toUpperCase();
+    outputs.border.textContent = state.borderSize.toFixed(1) + " px";
+    outputs.shadowAlpha.textContent = state.shadowAlpha + " %";
+    outputs.shadowOffset.textContent = state.shadowOffset + " px";
+    outputs.pos.textContent = state.pos;
+
+    code.textContent = [
+      'sub-font="Merriweather"',
+      "sub-bold=yes",
+      "sub-font-size=" + state.size,
+      'sub-color="' + argb(state.fill) + '"',
+      'sub-border-color="' + argb(state.border) + '"',
+      "sub-border-size=" + state.borderSize,
+      "sub-shadow-offset=" + state.shadowOffset,
+      'sub-shadow-color="' + argb(state.shadow, alpha.toUpperCase()) + '"',
+      "sub-spacing=" + state.spacing,
+      "sub-pos=" + state.pos
+    ].join("\n");
+
+    for (const [key, el] of Object.entries(inputs)) {
+      const value = state[key];
+      if (el && document.activeElement !== el) el.value = value;
+    }
+
+    for (const button of document.querySelectorAll("[data-bg]")) {
+      button.setAttribute("aria-pressed", String(button.dataset.bg === state.bg));
+    }
+  }
+
+  function update(key, value) {
+    state[key] = value;
+    save();
+    render();
+  }
+
+  load();
+
+  inputs.text.addEventListener("input", (e) => update("text", e.target.value));
+
+  for (const [key, el] of Object.entries(inputs)) {
+    if (key === "text") continue;
+    el.addEventListener("input", (e) => {
+      const value = e.target.type === "range" ? Number(e.target.value) : e.target.value;
+      update(key, value);
+    });
+  }
+
+  for (const button of document.querySelectorAll("[data-bg]")) {
+    button.addEventListener("click", () => update("bg", button.dataset.bg));
+  }
+
+  reset.addEventListener("click", () => {
+    state = { ...DEFAULTS };
+    save();
+    render();
+    status.textContent = "Defaults restored.";
+    window.setTimeout(() => { status.textContent = ""; }, 1500);
+  });
+
+  copy.addEventListener("click", async () => {
+    const text = code.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = "Copied to the clipboard.";
+    } catch (_) {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = "Selected: press Ctrl/Cmd+C to copy.";
+    }
+    window.setTimeout(() => { status.textContent = ""; }, 2200);
+  });
+
+  render();
+
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(render).observe(screen);
+  } else {
+    window.addEventListener("resize", render);
+  }
+})();
+</script>
+</body>
+</html>

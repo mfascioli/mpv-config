@@ -14,11 +14,12 @@ Escalado limpio en cualquier pantalla — SDR, HDR, estándar o alta densidad �
 ![Banner de resumen: WHAT'S INSIDE — vídeo, audio, subtítulos y scripts](assets/inside.png)
 
 - **Vídeo** — ventana de como máximo el 90 % de la pantalla, sin bordes, con la cadena `high-quality` de abajo: `gpu-next`, EWA Lanczos, decodificación copy-back y sin interpolación de movimiento.
+- **Reproducción** — al terminar un vídeo se reproduce el siguiente de la misma carpeta en orden natural por nombre. Solo se encolan vídeos: imágenes, GIF y audio quedan fuera de la lista.
 - **Subtítulos** — Merriweather Bold 700, incluida en [`fonts/`](fonts/) y cargada desde `~~/fonts`, así que no hay que instalar nada. El estilo se fuerza sobre todas las pistas (también los carteles ASS de fansub); los subtítulos externos se autocargan por nombre aproximado; márgenes, preroll de MKV y fuentes incrustadas activados. Se adaptan a la ventana, no al vídeo: `blend-subtitles=no` los mantiene en la capa del OSD, así que quedan nítidos a cualquier tamaño y nunca se estiran con la imagen, y `w` los mete en las barras negras de cualquier fuente con letterbox. El tamaño elegido con `+` / `-` del teclado numérico sobrevive al reinicio.
 - **Audio** — downmix estéreo, corrección de tono al cambiar la velocidad, audio externo por nombre aproximado. Cuatro perfiles en `1`–`4`, arrancando en No Processing; ver [Perfiles de audio](#-perfiles-de-audio).
 - **Idiomas** — subtítulos inglés (SDH comparte la etiqueta `en`) y luego español; audio inglés y luego español; se pasan a yt-dlp.
-- **Streaming** — caché de 100 s, user agent de Firefox de escritorio, bitrate máximo para HLS, GIF/WebM en bucle.
-- **Scripts** — `audio-norm` (perfiles), `subtitle-size` (persistencia), `esc-quit` (cierre en dos pasos), `autocrop` (recorta 10 s después de cargar; `C` lo alterna), `autodeint` (`Ctrl+d`), `autoload` (encola la carpeta), `oled-screensaver` (capa negra tras 60 s inactivo), `thumbfast` (vistas previas en la línea de tiempo).
+- **Streaming** — caché de 100 s, user agent de Firefox de escritorio, bitrate máximo para HLS, GIF en bucle; los WebM se reproducen una vez para que la carpeta pueda avanzar.
+- **Scripts** — `audio-norm` (perfiles), `subtitle-size` (persistencia), `esc-quit` (cierre en dos pasos), `autocrop` (recorta 10 s después de cargar; `C` lo alterna), `autodeint` (`Ctrl+d`), `autoload` (encola solo vídeos, orden natural), `oled-screensaver` (capa negra tras 60 s inactivo), `thumbfast` (vistas previas en la línea de tiempo).
 - **Interfaz** (opcional) — [uosc](https://github.com/tomasklaen/uosc) instalado desde su última release por el instalador de cada sistema ([paso 3](#-instalación)): línea de tiempo por proximidad, barra de control, menús con búsqueda para pistas, búsqueda en OpenSubtitles ([privacidad y seguridad](#-privacidad-y-seguridad)), lista de reproducción, capítulos, explorador de archivos y consulta de keybindings, todo con vistas previas de thumbfast. Sigue a `osd-font` y al orden de idiomas de subtítulos; el deslizador de volumen refleja las teclas del numérico (pon `volume=none` en `script-opts/uosc.conf` para ocultarlo). Sin uosc toma el control el OSC mínimo de `script-opts/osc.conf`.
 - **Miniaturas** — [thumbfast](https://github.com/po5/thumbfast) (MPL-2.0) viene en `scripts/` y genera las vistas previas ejecutando mpv desde `PATH`. Si mpv no está en `PATH` (habitual en Windows), apúntalo en `script-opts/thumbfast.conf` (gitignored):
 
@@ -91,39 +92,67 @@ Los subtítulos se colocan contra la ventana en lugar de contra la imagen: `blen
 
 El teclado numérico `+` / `-` cambia el tamaño; `scripts/subtitle-size.lua` escribe cada cambio en `subtitle-size.txt` y lo restaura al arrancar. El archivo está en gitignore — bórralo para volver a `sub-font-size=40`.
 
+**Subtitle Studio** — una página estática para ajustar el mismo estilo en el navegador y copiar el bloque de `mpv.conf` resultante: [abrir →](https://mfascioli.github.io/mpv-config/tools/subtitle-studio.html). Previsualiza la tipografía Merriweather ámbar sobre un fotograma real, guarda los ajustes en local y no envía nada.
+
 ## Keybindings
 
-![Mapa de teclado: las teclas ámbar marcan cada asignación; el numérico pone el volumen y el tamaño de subtítulo, y el panel del ratón muestra los controles de zoom y desplazamiento](assets/keys.png)
+![Mapa de teclado: las teclas ámbar marcan cada asignación; T mantiene la ventana encima, V alterna los subtítulos, el numérico pone el volumen y el tamaño de subtítulo, y el panel del ratón muestra los controles de zoom y desplazamiento](assets/keys.png)
+
+**Subtítulos**
+
+| Tecla | Acción |
+| --- | --- |
+| `q` / `w` | Subtítulos arriba / abajo (pasado el 100 % entran en las barras negras) |
+| `a` / `s` | Retardo de subtítulos −100 ms / +100 ms |
+| `Shift+a` / `Shift+s` | Retardo fino de subtítulos −10 ms / +10 ms |
+| `Alt+0` | Reiniciar retardo y posición de subtítulos |
+| `v` | Alternar visibilidad de subtítulos |
+| numérico `+` / `-` | Tamaño de subtítulo ±2 (se guarda entre ejecuciones) |
+
+**Reproducción**
+
+| Tecla | Acción |
+| --- | --- |
+| `Space` | Pausa / reanudar (valor por defecto de mpv) |
+| `←` / `→` | Saltar −5 s / +5 s † |
+| `↑` / `↓` | Saltar +60 s / −60 s † |
+| `[` / `]` | Bajar / subir velocidad (×0.91 / ×1.1) † |
+| `Backspace` | Volver a velocidad 1× † |
+
+**Audio**
 
 | Tecla | Acción |
 | --- | --- |
 | `1` / `2` / `3` / `4` | Perfil de audio: No Processing / Cinematic / Balanced / Night Mode |
 | `m` | Silenciar † |
-| `Space` | Pausa / reanudar (valor por defecto de mpv) |
-| `q` / `w` | Subtítulos arriba / abajo (pasado el 100 % entran en las barras negras) |
-| `a` / `s` | Retardo de subtítulos −100 ms / +100 ms |
+| numérico `0`–`9` | Volumen 0 %, 11.1 %, …, 88.9 %, 100 % † |
+| numérico `/` / `*` | Volumen −2 / +2 † |
+
+**Ventana y captura**
+
+| Tecla | Acción |
+| --- | --- |
+| `T` | Alternar siempre encima ‡ |
 | `Ctrl`+rueda arriba/abajo | Zoom in / out (`video-zoom`) |
 | `Ctrl`+arrastrar | Desplazar la imagen ampliada |
 | `F10` / `Shift+F10` | Captura sin / con subtítulos |
-| `Esc` | Salir de pantalla completa; en ventana, cerrar (antes se cierra un menú de uosc) |
-| `Shift+Esc` | Cerrar y guardar la posición |
 | `b` | Alternar deband |
-| `←` / `→` | Saltar −5 s / +5 s † |
-| `↑` / `↓` | Saltar +60 s / −60 s † |
-| `[` / `]` | Bajar / subir velocidad (×0.91 / ×1.1) † |
-| `Backspace` | Volver a velocidad 1× † |
-| numérico `0`–`9` | Volumen 0 %, 11.1 %, …, 88.9 %, 100 % † |
-| numérico `+` / `-` | Tamaño de subtítulo ±2 (se guarda entre ejecuciones) |
 | `C` | Autocrop ahora (también corre 10 s después de empezar la reproducción) |
 | `Ctrl+d` | Autodeint |
+| `Esc` | Salir de pantalla completa; en ventana, cerrar (antes se cierra un menú de uosc) |
+| `Shift+Esc` | Cerrar y guardar la posición |
 
 † Muestra el indicador propio de uosc (línea de tiempo, volumen o velocidad) en lugar de la barra OSD integrada.
 
-`f` (pantalla completa) y las teclas habituales de pista y lista son valores por defecto de mpv. Sin asignar a propósito: `r`, `t`, `e`, `x`, `z`, `Shift+z`, `v`, `Shift+q`, `5`–`8`, el `9`/`0` horizontal, `/`, `*`, rueda arriba/abajo/izquierda/derecha, `S`, `Ctrl+s`, `Alt+s`, `Ctrl+w`, `u`, `V`, `A`, `F`, `G`, `E`, `PrintScreen` y las teclas multimedia de volumen. Solo `1`–`4` son teclas numéricas horizontales; los dígitos del teclado numérico ponen el volumen. `q` ya no cierra: `Esc` y `Shift+Esc` son las teclas de salida (`Ctrl+c` sigue forzando el cierre).
+‡ mpv no puede mantener la ventana por encima de las demás en Wayland; usa X11/XWayland o una regla del compositor.
+
+`f` (pantalla completa) y las teclas habituales de pista y lista son valores por defecto de mpv. Sin asignar a propósito: `r`, `t`, `e`, `x`, `z`, `Shift+z`, `Shift+q`, `5`–`8`, el `9`/`0` horizontal, `/`, `*`, rueda arriba/abajo/izquierda/derecha, `Ctrl+s`, `Alt+s`, `Ctrl+w`, `u`, `V`, `F`, `G`, `E`, `PrintScreen` y las teclas multimedia de volumen. Solo `1`–`4` son teclas numéricas horizontales; los dígitos del teclado numérico ponen el volumen. `q` ya no cierra: `Esc` y `Shift+Esc` son las teclas de salida (`Ctrl+c` sigue forzando el cierre).
 
 **Cerrar** es en dos pasos a propósito. En pantalla completa, `Esc` sale de pantalla completa y solo la siguiente pulsación cierra. `Shift+Esc` siempre cierra y guarda la posición; el botón de cerrar la ventana también guarda (`save-position-on-quit`). El reanudado conserva la posición, no el perfil de audio: el script reafirma el perfil elegido al cargar.
 
-**Capturas** — `F10` captura el fotograma y `Shift+F10` añade los subtítulos. Salida PNG; con `blend-subtitles=no` ninguno de los dos modos incluye las barras negras. Las antiguas asignaciones `s`/`S`/`Ctrl+s`/`Alt+s` y `PrintScreen` ya no están, para que `s` ajuste el retardo de subtítulos y la tecla Impr Pant quede para el sistema.
+**Capturas** — `F10` captura el fotograma y `Shift+F10` añade los subtítulos. Salida PNG; con `blend-subtitles=no` ninguno de los dos modos incluye las barras negras. Las antiguas asignaciones `S`/`Ctrl+s`/`Alt+s` y `PrintScreen` ya no están; `s` y `S` ahora ajustan el retardo de subtítulos.
+
+**Reproducción de carpeta** — al terminar un vídeo, `autoload` continúa con el siguiente vídeo de la misma carpeta en orden natural por nombre. Solo se encolan vídeos: imágenes, GIF y audio quedan fuera, y los WebM se reproducen una vez para poder avanzar.
 
 **Zoom** — `Ctrl`+rueda mueve `video-zoom`: 0 es ajustar, 0.1 es aproximadamente +7 % y los valores negativos alejan más allá del marco. `Alt+Backspace` reinicia zoom, desplazamiento y alineación. `z`/`Shift+z` ya no tocan la imagen.
 

@@ -14,11 +14,12 @@ Clean scaling on any screen — SDR, HDR, standard or high DPI — amber subtitl
 ![Overview banner: WHAT'S INSIDE — video, audio, subtitles and scripts](assets/inside.png)
 
 - **Video** — windowed at most 90 % of the screen, borderless, with the `high-quality` chain below: `gpu-next`, EWA Lanczos, copy-back decoding and no motion interpolation.
+- **Playback** — when a video ends, the next video in the same folder plays automatically in natural name order. Only videos are queued: images, GIFs and audio stay out of the playlist.
 - **Subtitles** — Merriweather Bold 700, bundled in [`fonts/`](fonts/) and loaded from `~~/fonts`, so nothing needs installing. Styling is forced over every track (ASS/fansub signs included); external subs autoload fuzzily; margins, MKV preroll and embedded fonts are enabled. They adapt to the window, not the video: `blend-subtitles=no` keeps them on the OSD layer, so they stay sharp at any size and never stretch with the image, and `w` slides them into the black bars of any letterboxed source. Size chosen with numpad `+` / `-` survives restarts.
 - **Audio** — stereo downmix, pitch correction when changing speed, fuzzy external audio. Four profiles on `1`–`4`, starting in No Processing; see [Audio profiles](#-audio-profiles).
 - **Languages** — subtitles English (SDH shares the `en` tag) then Spanish; audio English then Spanish; forwarded to yt-dlp.
-- **Streaming** — 100 s cache, desktop Firefox user agent, maximum HLS bitrate, looping GIF/WebM.
-- **Scripts** — `audio-norm` (profiles), `subtitle-size` (persistence), `esc-quit` (two-step close), `autocrop` (crops 10 s after load; `C` toggles), `autodeint` (`Ctrl+d`), `autoload` (queue the folder), `oled-screensaver` (black overlay after 60 s idle), `thumbfast` (timeline previews).
+- **Streaming** — 100 s cache, desktop Firefox user agent, maximum HLS bitrate, looping GIFs; WebM plays once so folder playback can advance.
+- **Scripts** — `audio-norm` (profiles), `subtitle-size` (persistence), `esc-quit` (two-step close), `autocrop` (crops 10 s after load; `C` toggles), `autodeint` (`Ctrl+d`), `autoload` (queue videos only, natural name order), `oled-screensaver` (black overlay after 60 s idle), `thumbfast` (timeline previews).
 - **Interface** (optional) — [uosc](https://github.com/tomasklaen/uosc) installed from its latest release by the per-system installer ([step 3](#-installation)): proximity timeline, control bar, searchable menus for tracks, OpenSubtitles search ([privacy and security](#-privacy-and-security)), playlist, chapters, file browser and keybind lookup, all with thumbfast previews. It follows `osd-font` and the subtitle-language order; the volume slider mirrors the numpad keys (set `volume=none` in `script-opts/uosc.conf` to hide it). Without uosc the minimal OSC in `script-opts/osc.conf` takes over.
 - **Thumbnails** — [thumbfast](https://github.com/po5/thumbfast) (MPL-2.0) ships in `scripts/` and renders previews by running mpv from `PATH`. If mpv is not in `PATH` (common on Windows), point to it in `script-opts/thumbfast.conf` (gitignored):
 
@@ -91,39 +92,67 @@ Subtitles are laid out against the window instead of the video image: `blend-sub
 
 Numpad `+` / `-` change the size; `scripts/subtitle-size.lua` writes every change to `subtitle-size.txt` and restores it at startup. The file is gitignored — delete it to fall back to `sub-font-size=40`.
 
+**Subtitle Studio** — a static page to tune the same style in the browser and copy the resulting `mpv.conf` block: [open it →](https://mfascioli.github.io/mpv-config/tools/subtitle-studio.html). It previews the amber Merriweather type on a real frame, stores settings locally and sends nothing.
+
 ## Keybindings
 
-![Keyboard map: amber keys mark every binding; the numpad sets volume and subtitle size, and the mouse panel shows the zoom and pan controls](assets/keys.png)
+![Keyboard map: amber keys mark every binding; T keeps the window on top, V toggles subtitles, the numpad sets volume and subtitle size, and the mouse panel shows the zoom and pan controls](assets/keys.png)
+
+**Subtitles**
+
+| Key | Action |
+| --- | --- |
+| `q` / `w` | Move subtitles up / down (past 100 % they enter the black bars) |
+| `a` / `s` | Subtitle delay −100 ms / +100 ms |
+| `Shift+a` / `Shift+s` | Fine subtitle delay −10 ms / +10 ms |
+| `Alt+0` | Reset subtitle delay and position |
+| `v` | Toggle subtitle visibility |
+| numpad `+` / `-` | Subtitle size ±2 (saved between runs) |
+
+**Playback**
+
+| Key | Action |
+| --- | --- |
+| `Space` | Pause / resume (mpv default) |
+| `←` / `→` | Seek −5 s / +5 s † |
+| `↑` / `↓` | Seek +60 s / −60 s † |
+| `[` / `]` | Speed down / up (×0.91 / ×1.1) † |
+| `Backspace` | Speed back to 1× † |
+
+**Audio**
 
 | Key | Action |
 | --- | --- |
 | `1` / `2` / `3` / `4` | Audio profile: No Processing / Cinematic / Balanced / Night Mode |
 | `m` | Mute † |
-| `Space` | Pause / resume (mpv default) |
-| `q` / `w` | Subtitles up / down (past 100 % they enter the black bars) |
-| `a` / `s` | Subtitle delay −100 ms / +100 ms |
+| numpad `0`–`9` | Volume 0 %, 11.1 %, …, 88.9 %, 100 % † |
+| numpad `/` / `*` | Volume −2 / +2 † |
+
+**Window and capture**
+
+| Key | Action |
+| --- | --- |
+| `T` | Toggle always on top ‡ |
 | `Ctrl`+wheel up/down | Zoom in / out (`video-zoom`) |
 | `Ctrl`+drag | Pan the zoomed image |
 | `F10` / `Shift+F10` | Screenshot without / with subtitles |
-| `Esc` | Leave fullscreen; when windowed, quit (a uosc menu closes first) |
-| `Shift+Esc` | Quit and save the position |
 | `b` | Toggle deband |
-| `←` / `→` | Seek −5 s / +5 s † |
-| `↑` / `↓` | Seek +60 s / −60 s † |
-| `[` / `]` | Speed down / up (×0.91 / ×1.1) † |
-| `Backspace` | Speed back to 1× † |
-| numpad `0`–`9` | Volume 0 %, 11.1 %, …, 88.9 %, 100 % † |
-| numpad `+` / `-` | Subtitle size ±2 (saved between runs) |
 | `C` | Autocrop now (it also runs 10 s after playback starts) |
 | `Ctrl+d` | Autodeint |
+| `Esc` | Leave fullscreen; when windowed, quit (a uosc menu closes first) |
+| `Shift+Esc` | Quit and save the position |
 
 † Flashes uosc's own timeline, volume or speed indicator instead of the built-in OSD bar.
 
-`f` (fullscreen) and the usual track/playlist keys are mpv defaults. Deliberately unbound: `r`, `t`, `e`, `x`, `z`, `Shift+z`, `v`, `Shift+q`, `5`–`8`, horizontal `9`/`0`, `/`, `*`, wheel up/down/left/right, `S`, `Ctrl+s`, `Alt+s`, `Ctrl+w`, `u`, `V`, `A`, `F`, `G`, `E`, `PrintScreen` and the volume media keys. Only `1`–`4` are horizontal number keys; the numpad digits set volume. `q` no longer quits: `Esc` and `Shift+Esc` are the quit keys (`Ctrl+c` still force-quits).
+‡ mpv cannot keep its window above others on Wayland; use X11/XWayland or a compositor rule.
+
+`f` (fullscreen) and the usual track/playlist keys are mpv defaults. Deliberately unbound: `r`, `t`, `e`, `x`, `z`, `Shift+z`, `Shift+q`, `5`–`8`, horizontal `9`/`0`, `/`, `*`, wheel up/down/left/right, `Ctrl+s`, `Alt+s`, `Ctrl+w`, `u`, `V`, `F`, `G`, `E`, `PrintScreen` and the volume media keys. Only `1`–`4` are horizontal number keys; the numpad digits set volume. `q` no longer quits: `Esc` and `Shift+Esc` are the quit keys (`Ctrl+c` still force-quits).
 
 **Closing** is two-step on purpose. In fullscreen, `Esc` leaves fullscreen and only the next press quits. `Shift+Esc` always quits and saves the position; the window close button also saves (`save-position-on-quit`). Resume keeps the position, not the audio profile — the script reasserts the selected profile on load.
 
-**Screenshots** — `F10` captures the frame, `Shift+F10` adds subtitles. PNG output; with `blend-subtitles=no` neither mode includes the letterbox bars. The old `s`/`S`/`Ctrl+s`/`Alt+s` and `PrintScreen` bindings are gone so `s` can adjust subtitle delay and the print key stays with the system.
+**Screenshots** — `F10` captures the frame, `Shift+F10` adds subtitles. PNG output; with `blend-subtitles=no` neither mode includes the letterbox bars. The old `S`/`Ctrl+s`/`Alt+s` and `PrintScreen` bindings are gone; `s` and `S` now adjust subtitle delay.
+
+**Folder playback** — when a video ends, `autoload` continues with the next video in the same folder in natural name order. Only videos are queued: images, GIFs and audio stay out, and WebM files play once so they can advance.
 
 **Zoom** — `Ctrl`+wheel moves `video-zoom`: 0 is fit, 0.1 is about +7 %, and negative values zoom out past the frame. `Alt+Backspace` resets zoom, pan and alignment. `z`/`Shift+z` no longer touch the image.
 

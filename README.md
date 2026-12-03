@@ -92,7 +92,11 @@ Subtitles are laid out against the window instead of the video image: `blend-sub
 
 Numpad `+` / `-` change the size; `scripts/subtitle-size.lua` writes every change to `subtitle-size.txt` and restores it at startup. The file is gitignored — delete it to fall back to `sub-font-size=40`.
 
-**Subtitle Studio** — a static page to tune the same style in the browser and copy the resulting `mpv.conf` block: [open it →](https://mfascioli.github.io/mpv-config/tools/subtitle-studio.html). It previews the amber Merriweather type on a real frame, stores settings locally and sends nothing.
+### Subtitle Studio
+
+[Open Subtitle Studio →](https://mfascioli.github.io/mpv-config/tools/subtitle-studio.html)
+
+A static page that previews the subtitle style on a real frame. Pick a font, tune size, outline, shadow and position, then copy the generated block into `mpv.conf` and restart mpv. Merriweather ships in [`fonts/`](fonts/); the other choices use fonts already installed on your system, so nothing is downloaded (if one is missing, mpv falls back). Settings stay in `localStorage` and the page sends nothing.
 
 ## Keybindings
 

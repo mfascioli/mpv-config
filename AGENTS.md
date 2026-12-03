@@ -176,7 +176,10 @@ is enabled (`volume=right` in the local `uosc.conf`).
   corrections; `Alt+0` resets delay to 0 and position to 100.
 - The Subtitle Studio (`tools/subtitle-studio.html`) previews the same style in
   the browser and exports a matching `mpv.conf` block. It is static and
-  offline; keep it in sync with the shipped tokens above.
+  offline; keep it in sync with the shipped tokens above. Its font picker offers
+  bundled Merriweather plus common system fonts, so it never downloads a font;
+  the page also explains where to paste the block and that mpv must restart.
+  Only the bundled choice is guaranteed to match the README screenshots.
 
 ## Keybindings and closing
 
@@ -224,9 +227,11 @@ is enabled (`volume=right` in the local `uosc.conf`).
   sections. Keep the existing anchors working.
 - CHANGELOG: one entry per release, grouped by feature, in English.
 - Screenshots live in `assets/`; the interface shot is `assets/interface.jpg`.
-- **Subtitles** links the hosted Subtitle Studio at
+- **Subtitles** ends with a short `### Subtitle Studio` subsection linking
   `https://mfascioli.github.io/mpv-config/tools/subtitle-studio.html` in both
-  READMEs; the page itself is English and offline.
+  READMEs. Keep it to a few lines: what the page does, the bundled-versus-system
+  font distinction (no downloads), that settings stay local, and that the
+  exported block goes into `mpv.conf` before restarting mpv.
 
 ## Images
 

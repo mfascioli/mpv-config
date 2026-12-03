@@ -48,8 +48,10 @@ not add network access or process execution.
 - **`tools/subtitle-studio.html` is static and offline.** mpv never loads it;
   it is a standalone page that reads its own fonts and backdrop with relative
   paths, makes no network requests, runs no subprocess and stores settings only
-  in the browser's `localStorage`. It is published by GitHub Pages as plain
-  files, with no build step and no analytics.
+  in the browser's `localStorage`. Merriweather is bundled; the other font
+  choices use fonts already installed on the system, so the page downloads
+  nothing. It is published by GitHub Pages as plain files, with no build step
+  and no analytics.
 - **The installers download only over HTTPS** from
   `github.com/tomasklaen/uosc` and `api.github.com`, cap the download at 50 MB,
   check SHA-256 before replacing anything, and refuse a config directory that

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Subtitle Studio:** the page gains a font picker — bundled Merriweather plus common system fonts, with no downloads — and a short **Use it in mpv** guide covering the `mpv.conf` locations and the restart. Both READMEs gain a brief **Subtitle Studio** subsection under **Subtitles**.
+
 ## 1.4.0 — 2026-12-03
 
 - **Keybindings:** `Shift+T` toggles always-on-top and reports the state in the OSD; `v` toggles subtitle visibility; `Shift+A` / `Shift+S` nudge the subtitle delay by 10 ms; `Alt+0` resets delay and position. `v`, `A` and `S` were free defaults and are now bound on purpose; `t` stays free. The keyboard map is regenerated.

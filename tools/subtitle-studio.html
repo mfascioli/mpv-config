@@ -312,7 +312,19 @@
     padding: 10px 12px;
   }
 
+  select {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--line);
+    background: #0d0d0f;
+    color: var(--text);
+    font: 600 15px/1.3 var(--ui);
+    padding: 10px 12px;
+    cursor: pointer;
+  }
+
   input[type="text"]:focus-visible,
+  select:focus-visible,
   input[type="range"]:focus-visible,
   input[type="color"]:focus-visible,
   .btn:focus-visible,
@@ -387,7 +399,8 @@
     border-top: 1px solid rgba(252, 190, 17, .35);
   }
 
-  .export h2 {
+  .export h2,
+  .howto h2 {
     margin: 0 0 10px;
     color: var(--amber);
     font: 600 16px/1.1 var(--ui);
@@ -411,6 +424,27 @@
   .export-side { display: grid; gap: 12px; }
   .export-side p { margin: 0; color: var(--muted); font-size: 14px; }
   .status { min-height: 1.4em; color: var(--good); font-size: 14px; }
+
+  .howto {
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(252, 190, 17, .35);
+  }
+
+  .howto ol {
+    margin: 0;
+    padding-left: 1.25em;
+    display: grid;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .howto code {
+    color: var(--amber-soft);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
 
   footer {
     margin-top: 34px;
@@ -454,7 +488,7 @@
       <span class="mark" aria-hidden="true">◐</span>
       <div>
         <h1>Subtitle Studio</h1>
-        <p class="kicker">mpv config · amber Merriweather · tune it before you commit</p>
+        <p class="kicker">mpv config · subtitle typography · tune it before you commit</p>
       </div>
     </div>
     <div class="top-actions">
@@ -482,6 +516,30 @@
     <aside class="rack" aria-label="Subtitle controls">
       <fieldset>
         <legend>Type</legend>
+        <div class="control">
+          <div class="row">
+            <label for="font">Font</label>
+            <span class="value" id="font-source">bundled</span>
+          </div>
+          <select id="font">
+            <optgroup label="Bundled with the repo">
+              <option value="Merriweather" selected>Merriweather</option>
+            </optgroup>
+            <optgroup label="System fonts">
+              <option value="Georgia">Georgia</option>
+              <option value="Times New Roman">Times New Roman</option>
+              <option value="Arial">Arial</option>
+              <option value="Helvetica">Helvetica</option>
+              <option value="Verdana">Verdana</option>
+              <option value="Trebuchet MS">Trebuchet MS</option>
+              <option value="DejaVu Sans">DejaVu Sans</option>
+              <option value="Liberation Serif">Liberation Serif</option>
+              <option value="Noto Serif">Noto Serif</option>
+              <option value="Courier New">Courier New</option>
+            </optgroup>
+          </select>
+          <p class="note">Only Merriweather ships as a subtitle font. The other options use fonts already installed on your system — nothing is downloaded; if one is missing, mpv falls back.</p>
+        </div>
         <div class="control">
           <div class="row">
             <label for="text">Sample line</label>
@@ -572,15 +630,74 @@
     </div>
   </section>
 
+  <section class="howto" aria-labelledby="howto-title">
+    <h2 id="howto-title">Use it in mpv</h2>
+    <ol>
+      <li>Copy the block above.</li>
+      <li>Open <code>mpv.conf</code>: <code>~/.config/mpv/mpv.conf</code> on Linux and macOS, <code>%APPDATA%\mpv\mpv.conf</code> on Windows.</li>
+      <li>Paste it under the existing subtitle options and save the file.</li>
+      <li>Restart mpv. The next file opens with the new style.</li>
+    </ol>
+    <p class="note">Merriweather is already in <code>fonts/</code>. The other fonts must be installed on the system; this page never downloads them, and mpv falls back if one is missing.</p>
+  </section>
+
   <footer>
     <span>Built from the subtitle style in <a href="https://github.com/mfascioli/mpv-config">mfascioli/mpv-config</a>.</span>
-    <span>Merriweather · Fira Sans Condensed · no tracking</span>
+    <span>Merriweather bundled · system fonts · no tracking</span>
   </footer>
 </div>
 
 <script>
 (() => {
+  const FONTS = {
+    "Merriweather": {
+      source: "bundled",
+      stack: '"Merriweather", Georgia, "Times New Roman", serif'
+    },
+    "Georgia": {
+      source: "system",
+      stack: 'Georgia, "Times New Roman", serif'
+    },
+    "Times New Roman": {
+      source: "system",
+      stack: '"Times New Roman", Times, serif'
+    },
+    "Arial": {
+      source: "system",
+      stack: 'Arial, Helvetica, sans-serif'
+    },
+    "Helvetica": {
+      source: "system",
+      stack: '"Helvetica Neue", Helvetica, Arial, sans-serif'
+    },
+    "Verdana": {
+      source: "system",
+      stack: 'Verdana, Geneva, sans-serif'
+    },
+    "Trebuchet MS": {
+      source: "system",
+      stack: '"Trebuchet MS", "Lucida Grande", sans-serif'
+    },
+    "DejaVu Sans": {
+      source: "system",
+      stack: '"DejaVu Sans", Verdana, sans-serif'
+    },
+    "Liberation Serif": {
+      source: "system",
+      stack: '"Liberation Serif", "Times New Roman", serif'
+    },
+    "Noto Serif": {
+      source: "system",
+      stack: '"Noto Serif", Georgia, serif'
+    },
+    "Courier New": {
+      source: "system",
+      stack: '"Courier New", Courier, monospace'
+    }
+  };
+
   const DEFAULTS = {
+    font: "Merriweather",
     text: "The city was never quiet after midnight.",
     size: 40,
     spacing: 0.5,
@@ -599,10 +716,12 @@
   const preview = document.getElementById("preview");
   const code = document.getElementById("code");
   const status = document.getElementById("status");
+  const fontSource = document.getElementById("font-source");
   const reset = document.getElementById("reset");
   const copy = document.getElementById("copy");
 
   const inputs = {
+    font: document.getElementById("font"),
     text: document.getElementById("text"),
     size: document.getElementById("size"),
     spacing: document.getElementById("spacing"),
@@ -627,12 +746,21 @@
 
   let state = { ...DEFAULTS };
 
+  function fontFor(name) {
+    return Object.prototype.hasOwnProperty.call(FONTS, name)
+      ? FONTS[name]
+      : FONTS[DEFAULTS.font];
+  }
+
   function load() {
     try {
       const stored = JSON.parse(localStorage.getItem(KEY) || "null");
       if (stored && typeof stored === "object") state = { ...DEFAULTS, ...stored };
     } catch (_) {
       state = { ...DEFAULTS };
+    }
+    if (!Object.prototype.hasOwnProperty.call(FONTS, state.font)) {
+      state.font = DEFAULTS.font;
     }
   }
 
@@ -650,7 +778,11 @@
 
   function render() {
     const scale = Math.max(0.5, screen.clientHeight / 720);
+    const font = fontFor(state.font);
     preview.textContent = state.text || " ";
+    preview.style.fontFamily = font.stack;
+    inputs.text.style.fontFamily = font.stack;
+    fontSource.textContent = font.source;
     preview.style.fontSize = (state.size * scale) + "px";
     preview.style.letterSpacing = (state.spacing * scale) + "px";
     preview.style.color = state.fill;
@@ -673,7 +805,7 @@
     outputs.pos.textContent = state.pos;
 
     code.textContent = [
-      'sub-font="Merriweather"',
+      'sub-font="' + state.font + '"',
       "sub-bold=yes",
       "sub-font-size=" + state.size,
       'sub-color="' + argb(state.fill) + '"',
@@ -704,9 +836,10 @@
   load();
 
   inputs.text.addEventListener("input", (e) => update("text", e.target.value));
+  inputs.font.addEventListener("change", (e) => update("font", e.target.value));
 
   for (const [key, el] of Object.entries(inputs)) {
-    if (key === "text") continue;
+    if (key === "text" || key === "font") continue;
     el.addEventListener("input", (e) => {
       const value = e.target.type === "range" ? Number(e.target.value) : e.target.value;
       update(key, value);

@@ -92,7 +92,11 @@ Los subtítulos se colocan contra la ventana en lugar de contra la imagen: `blen
 
 El teclado numérico `+` / `-` cambia el tamaño; `scripts/subtitle-size.lua` escribe cada cambio en `subtitle-size.txt` y lo restaura al arrancar. El archivo está en gitignore — bórralo para volver a `sub-font-size=40`.
 
-**Subtitle Studio** — una página estática para ajustar el mismo estilo en el navegador y copiar el bloque de `mpv.conf` resultante: [abrir →](https://mfascioli.github.io/mpv-config/tools/subtitle-studio.html). Previsualiza la tipografía Merriweather ámbar sobre un fotograma real, guarda los ajustes en local y no envía nada.
+### Subtitle Studio
+
+[Abrir Subtitle Studio →](https://mfascioli.github.io/mpv-config/tools/subtitle-studio.html)
+
+Una página estática que previsualiza el estilo de subtítulos sobre un fotograma real. Elige una fuente, ajusta tamaño, contorno, sombra y posición, y copia el bloque generado en `mpv.conf`; reinicia mpv para aplicarlo. Merriweather viene incluida en [`fonts/`](fonts/); el resto de opciones usan fuentes ya instaladas en el sistema, así que no hay que descargar nada (si falta alguna, mpv usa la de reserva). Los ajustes se guardan en `localStorage` y la página no envía nada.
 
 ## Keybindings
 
